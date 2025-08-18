@@ -1,41 +1,90 @@
 <?php
 namespace App\Core;
+/**
+* Router supports:
+* - $router->get('/students', handler)
+* - $router->get('/students/{id}', handler)
+* - handler can be [ControllerClass::class, 'method'] or closure
+* - optional middleware: $router->get(..., $handler, ['auth'])
+*/
+class Router
+{
+private array $routes = [];
+public function add(string $method, string $path, $handler, array
+$middleware = []): void
+{
+$this->routes[] = compact('method', 'path', 'handler', 'middleware');
+}
+public function get(string $path, $handler, array $middleware = []): void
+{
+$this->add('GET', $path, $handler, $middleware);
+}
+public function post(string $path, $handler, array $middleware = []):
+void
+{
+$this->add('POST', $path, $handler, $middleware);
+}
+public function dispatch(string $method, string $uri): void
+{
+$path = parse_url($uri, PHP_URL_PATH) ?: '/';
+foreach ($this->routes as $route) {
+if ($route['method'] !== $method) continue;
+$params = $this->match($route['path'], $path);
+if ($params !== false) {
+// middleware
+foreach ($route['middleware'] as $m) {
+if ($m === 'auth' &&
+!\App\Controllers\AuthController::check()) {
+header('Location: /login');
 
-final class Router
-{ 
-    
-    private array $routes = ['GET' => [], 'POST' => []];
+exit;
+}
+}
+$handler = $route['handler'];
 
-    public function get(string $path, $handler): void 
-     { $this->routes['GET'][$this->norm($path)]  = $handler; }
-    public function post(string $path, $handler): void 
-     { $this->routes['POST'][$this->norm($path)] = $handler; }
+if (is_array($handler)) {
+[$class, $action] = $handler;
+$controller = new $class();
+call_user_func_array([$controller, $action], $params);
+return;
 
-    public function dispatch(string $method, string $uri): void
-    {   
+} elseif (is_callable($handler)) {
+call_user_func_array($handler, $params);
 
-        $path = $this->norm(parse_url($uri, PHP_URL_PATH) ?: '/');
+return;
 
-        $handler = $this->routes[$method][$path] ?? null;
-
-        if (!$handler) {
-            http_response_code(404);
-            echo "404 Not Found";
-           
-            return;
-        }
-
-        if (is_array($handler)) {
-            [$class, $action] = $handler;
-            (new $class())->$action();
-        } else {
-            $handler();
-        }
-    }
-
-    private function norm(string $p): string
-    {
-        $p = rtrim($p, '/');
-        return $p === '' ? '/' : $p;
-    }
+}
+}
+}
+http_response_code(404);
+echo "404 Not Found";
+}
+/**
+* Match route path with actual path.
+* Supports {param} placeholders.
+* Returns array of params in order or false.
+*/
+private function match(string $routePath, string $actualPath)
+{
+$routePath = rtrim($routePath, '/');
+$actualPath = rtrim($actualPath, '/');
+if ($routePath === '') $routePath = '/';
+if ($actualPath === '') $actualPath = '/';
+$routeParts = explode('/', trim($routePath, '/'));
+$pathParts = explode('/', trim($actualPath, '/'));
+// special case root
+if ($routePath === '/' && $actualPath === '/') return [];
+if (count($routeParts) !== count($pathParts)) {
+return false;
+}
+$params = [];
+foreach ($routeParts as $i => $rp) {
+if (preg_match('/^\{(.+)\}$/', $rp, $m)) {
+$params[] = $pathParts[$i];
+} elseif ($rp !== $pathParts[$i]) {
+return false;
+}
+}
+return $params;
+}
 }

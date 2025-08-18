@@ -31,12 +31,7 @@ class BookController{
         }
     }
 
-    // function edit($id){
-    //     $book = new Book();
-    //     echo"12444";
-    //     $single = $book->find($id);
-    //     require __DIR__.'/../views/Books/edit.php';
-    // }
+  
 
         function edit($id){
         $book = new Book();
@@ -49,12 +44,11 @@ class BookController{
     function update(){
         $book = new Book();
         $book->update($_POST['id'], $_POST['title'], $_POST['author'], $_POST['copies_available'],$_POST['created_at']);
-        $this->index();
+        header('Location: /Books-System/public/Books'); 
     }
 
-    function delete(){
-        $book = new Book();
-        $book->delete($id);
-        $this->index();
-    }
+    function delete($id){
+    $book = new Book();
+    $book->delete($id);
+header('Location: /Books-System/public/Books');     }
 }
