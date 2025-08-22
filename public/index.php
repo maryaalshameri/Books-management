@@ -2,11 +2,9 @@
 
 // Simple PSR-4-ish autoloader for App\*
 spl_autoload_register(function ($class) {
-    $prefix = 'App\\';
-    if (strncmp($class, $prefix, strlen($prefix)) === 0) {
-        $relative = str_replace('\\', '/', substr($class, strlen($prefix)));
-        $file = __DIR__ . '/../app/' . $relative . '.php';
-        if (file_exists($file)) require $file;
+    $file = __DIR__ . '/../' . str_replace('\\', '/', $class) . '.php';
+    if (file_exists($file)) {
+        require $file;
     }
 });
 

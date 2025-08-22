@@ -14,7 +14,7 @@ final class App
         if (self::$pdo === null) {
             try {
                 self::$pdo = new PDO(
-                    'mysql:host=localhost;dbname=books;charset=utf8',
+                    'mysql:host=localhost;dbname=book_system;charset=utf8',
                     'root',
                     '',
                     [
