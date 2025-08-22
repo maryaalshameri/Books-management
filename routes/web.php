@@ -2,6 +2,7 @@
 
 use App\Controllers\BookController;
 use App\Controllers\UserController;
+use App\Controllers\BorrowingController;
 use App\Core\Router;
 
 
@@ -23,3 +24,11 @@ $router->post('/Books-System/public/users',[UserController::class,'store']);
 $router->get('/Books-System/public/users/edit/{id}',[UserController::class,'edit']);
 $router->post('/Books-System/public/users/update/{id}', [UserController::class, 'update']);
 $router->get('/Books-System/public/users/delete/{id}',[UserController::class,'delete']);
+// Borrowings
+$router->get('Books-System/public/Borrowings', [BorrowingController::class, 'index']);
+$router->get('Books-System/public/Borrowings/create', [BorrowingController::class, 'create']);
+$router->post('/Books-System/public/Borrowings/store', [BorrowingController::class, 'store']);
+
+$router->get('Books-System/public/Borrowings/{id}/edit', [BorrowingController::class, 'edit']);
+$router->post('Books-System/public/Borrowings/update', [BorrowingController::class, 'update']);
+$router->post('Books-System/public/Borrowings/delete', [BorrowingController::class, 'delete']);

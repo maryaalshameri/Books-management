@@ -64,7 +64,7 @@ public function update($id, $title, $author, $copies, $created_at){
      public function delete($id){
         $stmt = App::db()->prepare("DELETE FROM books WHERE id=:id");
         $stmt->execute(['id'=>$id]);
-        $this->log("Book deleted: $id"); // 
+        $this->log("Book deleted: $id"); 
     }
 
     // Example Transaction: Borrow Book

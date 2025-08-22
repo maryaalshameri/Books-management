@@ -1,12 +1,6 @@
 <?php
 namespace App\Core;
-/**
-* Router supports:
-* - $router->get('/students', handler)
-* - $router->get('/students/{id}', handler)
-* - handler can be [ControllerClass::class, 'method'] or closure
-* - optional middleware: $router->get(..., $handler, ['auth'])
-*/
+
 class Router
 {
 private array $routes = [];
